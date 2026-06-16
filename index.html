@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>Local LLM Prompt Playground & Token Cost Calculator · dev tool</title>
+  <meta name="description" content="Local LLM token calculator, JSON schema to form, Etsy listing SEO checker, CSV to Shopify import – developer tool prompt playground & token cost calculator.">
+  <meta name="keywords" content="local llm token calculator, json schema to form, etsy listing seo checker, csv to shopify import, developer tool prompt playground, developer tools, csv/json tools, etsy sellers, local llm prompt playground & token cost calculator">
+  <meta name="author" content="Prompt Playground">
+  <meta property="og:title" content="Local LLM Prompt Playground & Token Cost Calculator">
+  <meta property="og:description" content="Estimate local LLM costs, test prompts, convert JSON schema ↔ form, check Etsy SEO, and build Shopify CSV imports — all in one offline-friendly tool.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://yourgithub.github.io/local-llm-playground/">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: #f6f9fc;
+      color: #1a2634;
+      padding: 1rem;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 28px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.05);
+      padding: 1.8rem 1.5rem;
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem 0.2rem;
+    }
+    .badge {
+      background: #d3e3fd;
+      color: #004e9e;
+      font-size: 0.75rem;
+      font-weight: 500;
+      padding: 0.2rem 0.8rem;
+      border-radius: 40px;
+      margin-left: 0.5rem;
+      white-space: nowrap;
+    }
+    .subhead {
+      color: #3b4a5a;
+      margin: 0.25rem 0 1.5rem 0;
+      font-size: 1rem;
+      border-left: 4px solid #3b82f6;
+      padding-left: 0.9rem;
+      background: #f0f5fe;
+      border-radius: 0 12px 12px 0;
+      line-height: 1.4;
+    }
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.8rem;
+      margin: 2rem 0 1.5rem;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e7edf4;
+      border-radius: 24px;
+      padding: 1.5rem 1.2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+    }
+    .card h2 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 1.2rem;
+      border-bottom: 2px solid #eef3f9;
+      padding-bottom: 0.6rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .input-group {
+      margin-bottom: 1rem;
+    }
+    label {
+      font-weight: 500;
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 0.25rem;
+      color: #2c3e50;
+    }
+    textarea, input, select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #d0dbe8;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      background: white;
+      transition: 0.15s;
+      font-family: inherit;
+    }
+    textarea:focus, input:focus, select:focus {
+      border-color: #3b82f6;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+    .btn {
+      background: #1e293b;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #b6c8db;
+      color: #1e293b;
+    }
+    .btn-outline:hover {
+      background: #f0f5fe;
+    }
+    .btn-primary {
+      background: #2563eb;
+    }
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      align-items: center;
+      margin: 0.8rem 0;
+    }
+    .token-cost-box {
+      background: #f1f7fe;
+      border-radius: 20px;
+      padding: 1rem 1.2rem;
+      margin-top: 1rem;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+    .stat-item {
+      background: white;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      border: 1px solid #dee9f2;
+    }
+    .ad-placeholder {
+      background: #f4f7fb;
+      border-radius: 18px;
+      padding: 1.2rem 1.5rem;
+      margin: 2rem 0 1rem;
+      border: 1px dashed #b9cee6;
+      color: #2f4052;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ad-placeholder span {
+      font-weight: 500;
+    }
+    .ad-placeholder small {
+      color: #5b6f82;
+    }
+    .affiliate-resource {
+      background: #fcf9f0;
+      border-radius: 18px;
+      padding: 1rem 1.5rem;
+      border: 1px solid #eadfcb;
+      margin: 1.2rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .privacy-note {
+      font-size: 0.8rem;
+      color: #5b6f82;
+      background: #f0f3f7;
+      padding: 0.7rem 1.2rem;
+      border-radius: 40px;
+      margin-top: 1.8rem;
+      text-align: center;
+    }
+    .footer-meta {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      border-top: 1px solid #e2eaf2;
+      padding-top: 1.2rem;
+    }
+    .json-preview {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 0.8rem;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.8rem;
+      max-height: 120px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      border: 1px solid #dce5ef;
+    }
+    @media (max-width: 700px) {
+      .grid-2col {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+      }
+      .container {
+        padding: 1rem;
+      }
+      h1 {
+        font-size: 1.6rem;
+      }
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>🧠 Local LLM Prompt Playground <span class="badge">⚡ token cost calculator</span></h1>
+    <div class="subhead">JSON schema → form · Etsy SEO checker · CSV to Shopify · developer tool prompt sandbox</div>
+  </header>
+
+  <!-- main playground grid -->
+  <div class="grid-2col">
+    <!-- left: prompt & token cost -->
+    <div class="card">
+      <h2>✍️ Prompt & token cost</h2>
+      <div class="input-group">
+        <label for="promptInput">Your prompt</label>
+        <textarea id="promptInput" placeholder="e.g. Write a product description for a handmade wool scarf ..." rows="4">Generate 5 Etsy listing titles for a ceramic mug</textarea>
+      </div>
+      <div class="flex-row">
+        <select id="modelSelect" style="width:auto; flex:1; min-width:120px;">
+          <option value="llama3.1-8b" data-cost="0.04">Llama 3.1 8B ($0.04/1K tok)</option>
+          <option value="mistral-7b" data-cost="0.06">Mistral 7B ($0.06/1K tok)</option>
+          <option value="phi3-mini" data-cost="0.03" selected>Phi-3 mini ($0.03/1K tok)</option>
+          <option value="gemma2-9b" data-cost="0.08">Gemma 2 9B ($0.08/1K tok)</option>
+        </select>
+        <button class="btn btn-outline" id="estimateBtn">🧮 estimate cost</button>
+      </div>
+      <div class="token-cost-box" id="costResult">
+        <div class="stat-row">
+          <span class="stat-item">🔤 tokens: <strong id="tokenCount">124</strong></span>
+          <span class="stat-item">💵 cost: <strong id="costDisplay">$0.0037</strong></span>
+          <span class="stat-item">📏 chars: <strong id="charCount">88</strong></span>
+        </div>
+        <p style="margin-top:0.6rem; font-size:0.85rem; color:#3b5f7a;">⚙️ local model inference (no API key). Cost = tokens × rate.</p>
+      </div>
+      <div style="margin-top: 0.8rem;">
+        <label for="etsySeoInput">🔍 Etsy listing SEO checker (title)</label>
+        <input type="text" id="etsySeoInput" placeholder="e.g. 'Handmade wool scarf, winter gift' " value="Ceramic mug, gift for her, coffee lover">
+        <button class="btn btn-primary" style="margin-top:0.5rem;" id="seoCheckBtn">Check SEO score</button>
+        <div id="seoResult" style="margin-top:0.6rem; font-size:0.9rem; background:#f2f7ff; padding:0.5rem 1rem; border-radius:30px;">🔎 Score: 78% · good keyword usage</div>
+      </div>
+    </div>
+
+    <!-- right: JSON schema ↔ form & CSV to Shopify -->
+    <div class="card">
+      <h2>📋 JSON schema → form / CSV</h2>
+      <div class="input-group">
+        <label for="schemaInput">JSON schema (or paste any JSON)</label>
+        <textarea id="schemaInput" rows="3" placeholder='{"type":"object","properties":{"title":{"type":"string"},"price":{"type":"number"}}}'>{"type":"object","properties":{"title":{"type":"string"},"price":{"type":"number"},"tags":{"type":"array","items":{"type":"string"}}}}</textarea>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-outline" id="schemaToFormBtn">🔄 generate form preview</button>
+        <button class="btn btn-outline" id="csvShopifyBtn">⬇️ CSV to Shopify sample</button>
+      </div>
+      <div id="formPreview" class="json-preview" style="margin-top:0.6rem; max-height:150px;">📦 Form fields will appear here (simulated)</div>
+      <div id="csvPreview" class="json-preview" style="margin-top:0.5rem; max-height:80px; background:#f2f9f2;">📄 CSV‑Shopify import preview (first 2 rows)</div>
+    </div>
+  </div>
+
+  <!-- ad placeholder -->
+  <div class="ad-placeholder">
+    <span><strong>📢 Ad space</strong> · Promote your local LLM tool / dev product</span>
+    <small>contact: playground@example.com</small>
+  </div>
+
+  <!-- affiliate / resource section -->
+  <div class="affiliate-resource">
+    <span><strong>🔗 Affiliate picks</strong> · Run LLMs locally: <a href="#" style="text-decoration:none;font-weight:500;">Ollama</a> · <a href="#" style="text-decoration:none;font-weight:500;">LM Studio</a> · <a href="#" style="text-decoration:none;font-weight:500;">Shopify CSV guide</a></span>
+    <small style="color:#6f5e3f;">(affiliate links may earn commission)</small>
+  </div>
+
+  <!-- privacy note + metrics -->
+  <div class="privacy-note">
+    🔒 Privacy: events may be counted anonymously for product improvement. No credentials collected.
+  </div>
+
+  <!-- footer -->
+  <div class="footer-meta">
+    <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+      <span>⚡ local llm token calculator</span>
+      <span>🛠️ developer tools</span>
+      <span>📦 csv/json tools</span>
+    </div>
+    <div>
+      <span style="font-size:0.8rem;">v1.0 · pure frontend</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // ---------- token & cost estimation (simple character-based) ----------
+    const promptInput = document.getElementById('promptInput');
+    const modelSelect = document.getElementById('modelSelect');
+    const tokenCount = document.getElementById('tokenCount');
+    const costDisplay = document.getElementById('costDisplay');
+    const charCount = document.getElementById('charCount');
+    const estimateBtn = document.getElementById('estimateBtn');
+
+    function estimateTokensAndCost() {
+      const text = promptInput.value || '';
+      const chars = text.length;
+      // rough token estimation: ~4 chars per token (English)
+      const tokens = Math.ceil(chars / 3.8) || 0;
+      const selectedOption = modelSelect.options[modelSelect.selectedIndex];
+      const costPer1K = parseFloat(selectedOption.dataset.cost) || 0.03;
+      const cost = (tokens / 1000) * costPer1K;
+      tokenCount.textContent = tokens;
+      charCount.textContent = chars;
+      costDisplay.textContent = `$${cost.toFixed(4)}`;
+      // report event anonymously
+      reportEvent('token_estimate', { tokens, cost, model: selectedOption.value });
+    }
+
+    // initial estimation
+    estimateTokensAndCost();
+
+    promptInput.addEventListener('input', estimateTokensAndCost);
+    modelSelect.addEventListener('change', estimateTokensAndCost);
+    estimateBtn.addEventListener('click', estimateTokensAndCost);
+
+    // ---------- Etsy SEO checker (basic keyword density) ----------
+    const etsyInput = document.getElementById('etsySeoInput');
+    const seoCheckBtn = document.getElementById('seoCheckBtn');
+    const seoResult = document.getElementById('seoResult');
+
+    seoCheckBtn.addEventListener('click', function() {
+      const title = etsyInput.value.trim();
+      if (!title) {
+        seoResult.textContent = '⚠️ Please enter a title.';
+        return;
+      }
+      const words = title.toLowerCase().split(/\s+/).filter(w => w.length > 1);
+      const totalWords = words.length;
+      const stopWords = ['for','the','a','an','and','or','but','in','on','with','to','of','is','it','at','by'];
+      const meaningful = words.filter(w => !stopWords.includes(w));
+      const score = totalWords > 0 ? Math.min(100, Math.round((meaningful.length / Math.max(totalWords,1)) * 70 + 20 + (totalWords >= 4 ? 10 : 0))) : 0;
+      const finalScore = Math.min(100, Math.max(20, score));
+      let feedback = finalScore > 75 ? 'good keyword usage' : (finalScore > 50 ? 'average, add more specific keywords' : 'low density, improve SEO');
+      seoResult.innerHTML = `🔎 Score: ${finalScore}% · ${feedback}`;
+      reportEvent('etsy_seo_check', { title, score: finalScore });
+    });
+
+    // ---------- JSON schema to form (simulated preview) ----------
+    const schemaInput = document.getElementById('schemaInput');
+    const schemaToFormBtn = document.getElementById('schemaToFormBtn');
+    const formPreview = document.getElementById('formPreview');
+
+    schemaToFormBtn.addEventListener('click', function() {
+      let raw = schemaInput.value.trim();
+      if (!raw) {
+        formPreview.textContent = '⚠️ Please enter a JSON schema.';
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        const props = parsed.properties || {};
+        const keys = Object.keys(props);
+        if (keys.length === 0) {
+          formPreview.textContent = '📋 No properties found. Try {"properties":{...}}';
+          return;
+        }
+        let preview = '📋 Generated form fields:\n';
+        keys.forEach(k => {
+          const p = props[k];
+          const type = p.type || 'string';
+          preview += `  • ${k} (${type})\n`;
+        });
+        formPreview.textContent = preview;
+        reportEvent('schema_to_form', { fields: keys });
+      } catch (e) {
+        formPreview.textContent = '❌ Invalid JSON. Please check syntax.';
+      }
+    });
+
+    // ---------- CSV to Shopify import (sample) ----------
+    const csvShopifyBtn = document.getElementById('csvShopifyBtn');
+    const csvPreview = document.getElementById('csvPreview');
+
+    csvShopifyBtn.addEventListener('click', function() {
+      // generate a minimal Shopify CSV sample
+      const sample = `Title,Body HTML,Vendor,Price,Status\n"Ceramic Mug","<p>Beautiful mug</p>","ArtisanCo",24.99,"active"\n"Wool Scarf","<p>Soft scarf</p>","WoolWorks",39.99,"active"`;
+      csvPreview.textContent = sample;
+      reportEvent('csv_shopify_sample', { generated: true });
+    });
+
+    // ---------- reportEvent ----------
+    window.reportEvent = function(name, payload = {}) {
+      if (window.ORGANISM_METRICS_ENDPOINT && typeof window.ORGANISM_METRICS_ENDPOINT === 'string') {
+        try {
+          const body = JSON.stringify({ event: name, payload, timestamp: Date.now() });
+          fetch(window.ORGANISM_METRICS_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: body,
+            keepalive: true
+          }).catch(() => {}); // silently fail
+        } catch (e) { /* ignore */ }
+      }
+    };
+
+    // set a dummy endpoint for demo (no actual tracking)
+    // window.ORGANISM_METRICS_ENDPOINT = 'https://example.com/metrics'; // (uncomment only if you have endpoint)
+
+    // additionally, trigger report on some interactions
+    // also report page view
+    window.addEventListener('load', function() {
+      reportEvent('page_view', { page: 'local_llm_playground' });
+    });
+
+    // re-estimate on any change (already bound)
+    // extra: report when model changes
+    modelSelect.addEventListener('change', function() {
+      reportEvent('model_switch', { model: modelSelect.value });
+    });
+
+    // initial triggers for seo and schema preview on load? not needed.
+
+    // ensure that CSV preview shows initial placeholder
+    // (already has default text)
+
+    // also make schema preview show default
+    setTimeout(() => {
+      // trigger schema preview on load with default
+      if (schemaInput.value.trim()) {
+        schemaToFormBtn.click();
+      }
+      // trigger csv preview default
+      csvPreview.textContent = '📄 CSV‑Shopify import preview (first 2 rows)';
+    }, 100);
+  })();
+</script>
+<!-- ensure ORGANISM_METRICS_ENDPOINT is configurable but not set by default -->
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
